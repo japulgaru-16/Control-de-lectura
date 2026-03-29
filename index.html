@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control de Lectura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ── VARIABLES ── */
+  :root {
+    --ink:    #1a1a2e;
+    --paper:  #f5f0e8;
+    --cream:  #ede8dc;
+    --accent: #c0392b;
+    --gold:   #b8860b;
+    --ok:     #27ae60;
+    --radius: 4px;
+    --shadow: 0 2px 12px rgba(0,0,0,.12);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem 4rem;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    width: 100%; max-width: 680px;
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--ink);
+  }
+  .header-logo { font-size: 2rem; }
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem; line-height: 1.2;
+  }
+  .header p { font-size: .8rem; color: #666; margin-top: .2rem; }
+
+  /* ── CARD ── */
+  .card {
+    width: 100%; max-width: 680px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: var(--radius);
+    padding: 2rem;
+    box-shadow: var(--shadow);
+    animation: fadeUp .4s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(16px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  .card h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem; margin-bottom: 1.5rem;
+  }
+
+  /* ── FORMULARIO ── */
+  .form-group { margin-bottom: 1.2rem; }
+  label { display: block; font-size: .8rem; font-weight: 600;
+          text-transform: uppercase; letter-spacing: .06em;
+          margin-bottom: .4rem; color: #444; }
+  input[type="text"] {
+    width: 100%; padding: .75rem 1rem;
+    border: 1.5px solid #ccc; border-radius: var(--radius);
+    font-family: inherit; font-size: 1rem;
+    transition: border-color .2s;
+    background: var(--paper);
+  }
+  input[type="text"]:focus { outline: none; border-color: var(--ink); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding: .85rem 2rem;
+    background: var(--ink); color: #fff;
+    border: none; border-radius: var(--radius);
+    font-family: inherit; font-size: 1rem; font-weight: 600;
+    cursor: pointer; transition: background .2s, transform .1s;
+    width: 100%; justify-content: center;
+  }
+  .btn:hover  { background: #2d2d4e; }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { background: #aaa; cursor: not-allowed; }
+  .btn-ghost {
+    background: transparent; color: var(--ink);
+    border: 1.5px solid var(--ink);
+  }
+  .btn-ghost:hover { background: var(--cream); }
+  .btn-ok { background: var(--ok); }
+  .btn-ok:hover { background: #219a52; }
+
+  .error-msg {
+    color: var(--accent); font-size: .9rem;
+    margin-top: .5rem; display: none;
+  }
+
+  /* ── BIENVENIDA CONFIRMACIÓN ── */
+  .confirm-box {
+    background: var(--cream);
+    border-left: 4px solid var(--ink);
+    padding: 1rem 1.2rem;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    margin-bottom: 1.5rem;
+  }
+  .confirm-box .label { font-size: .75rem; font-weight: 600;
+                        text-transform: uppercase; color: #666; }
+  .confirm-box .value { font-size: 1.1rem; font-weight: 500; }
+  .confirm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+
+  /* ── TIMER ── */
+  .timer-bar {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--ink); color: #fff;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: .75rem 1.5rem;
+    border-radius: var(--radius);
+    margin-bottom: 1.5rem;
+    width: 100%; max-width: 680px;
+  }
+  .timer-bar .timer-label { font-size: .8rem; opacity: .7; }
+  .timer-display {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem; letter-spacing: .04em;
+  }
+  .timer-display.warning { color: #f39c12; animation: pulse 1s infinite; }
+  .timer-display.danger  { color: #e74c3c; animation: pulse .5s infinite; }
+  @keyframes pulse {
+    0%,100% { opacity:1; } 50% { opacity:.5; }
+  }
+  .timer-extra {
+    font-size: .75rem; background: rgba(255,255,255,.15);
+    padding: .2rem .6rem; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.3);
+    display: none;
+  }
+  .timer-extra:hover { background: rgba(255,255,255,.25); }
+
+  /* ── PREGUNTAS ── */
+  .progress-line {
+    height: 4px; background: var(--cream);
+    border-radius: 2px; margin-bottom: 1.5rem; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: var(--ink);
+    border-radius: 2px; transition: width .3s;
+  }
+  .question-counter {
+    font-size: .8rem; color: #888; margin-bottom: 1.5rem;
+    text-transform: uppercase; letter-spacing: .06em;
+  }
+  .question-block { margin-bottom: 2.5rem; }
+  .question-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem; line-height: 1.5;
+    margin-bottom: 1rem;
+  }
+  .question-skill {
+    display: inline-block;
+    font-size: .7rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .08em;
+    background: var(--cream); color: #666;
+    padding: .2rem .7rem; border-radius: 999px;
+    margin-bottom: 1rem;
+  }
+
+  /* Opciones alternativa */
+  .options-list { list-style: none; display: flex; flex-direction: column; gap: .6rem; }
+  .option-item {
+    display: flex; align-items: center; gap: .75rem;
+    padding: .85rem 1rem;
+    border: 1.5px solid #ddd; border-radius: var(--radius);
+    cursor: pointer; transition: border-color .2s, background .2s;
+    font-size: .95rem;
+  }
+  .option-item:hover { border-color: var(--ink); background: var(--cream); }
+  .option-item.selected {
+    border-color: var(--ink); background: var(--ink); color: #fff;
+  }
+  .option-letter {
+    font-weight: 700; min-width: 1.5rem;
+    font-family: 'DM Serif Display', serif;
+  }
+  .option-item input { display: none; }
+
+  /* V/F */
+  .vf-group { display: flex; gap: 1rem; }
+  .vf-btn {
+    flex: 1; padding: 1rem;
+    border: 1.5px solid #ddd; border-radius: var(--radius);
+    background: #fff; cursor: pointer; font-family: inherit;
+    font-size: 1rem; font-weight: 600; transition: all .2s;
+  }
+  .vf-btn:hover { border-color: var(--ink); background: var(--cream); }
+  .vf-btn.selected-v { border-color: var(--ok); background: var(--ok); color:#fff; }
+  .vf-btn.selected-f { border-color: var(--accent); background: var(--accent); color:#fff; }
+
+  .separator { border: none; border-top: 1px dashed #ddd; margin: 2rem 0; }
+
+  /* ── ENVIAR ── */
+  .submit-area { margin-top: 2rem; }
+  .submit-info { font-size: .85rem; color: #777; margin-bottom: .75rem; text-align: center; }
+  .unanswered-warning {
+    background: #fff3cd; border: 1px solid #f39c12;
+    padding: .75rem 1rem; border-radius: var(--radius);
+    font-size: .85rem; margin-bottom: 1rem; display: none;
+  }
+
+  /* ── PANTALLA FINAL ── */
+  .final-screen { text-align: center; padding: 1rem 0; }
+  .final-icon { font-size: 4rem; margin-bottom: 1rem; }
+  .final-screen h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem; margin-bottom: .5rem;
+  }
+  .final-screen p { color: #666; font-size: 1rem; margin-bottom: 1.5rem; }
+  .score-box {
+    display: inline-block;
+    background: var(--cream); border: 2px solid var(--ink);
+    padding: 1rem 2.5rem; border-radius: var(--radius);
+    margin-bottom: 1.5rem;
+  }
+  .score-box .score-n {
+    font-family: 'DM Serif Display', serif;
+    font-size: 3rem; line-height: 1;
+  }
+  .score-box .score-label { font-size: .8rem; color: #666; }
+
+  /* Loading spinner */
+  .spinner {
+    width: 24px; height: 24px;
+    border: 3px solid rgba(255,255,255,.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    display: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Screen hidden */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeUp .35s ease both; }
+
+  /* Modal tiempo extra */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.6); z-index: 100;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #fff; padding: 2rem;
+    border-radius: var(--radius); max-width: 400px; width: 90%;
+    text-align: center;
+  }
+  .modal h3 { font-family: 'DM Serif Display', serif; font-size: 1.4rem; margin-bottom: .5rem; }
+  .modal p  { font-size: .9rem; color: #666; margin-bottom: 1.5rem; }
+  .modal-btns { display: flex; gap: .75rem; }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header class="header">
+  <div class="header-logo">📖</div>
+  <div>
+    <h1>Control de Lectura</h1>
+    <p>Plataforma de evaluación docente</p>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════
+     PANTALLA 1 — INGRESO DE DATOS
+══════════════════════════════════════════════ -->
+<div id="screen-ingreso" class="card screen active">
+  <h2>Identifícate para comenzar</h2>
+
+  <div class="form-group">
+    <label for="inp-nombre">Nombre</label>
+    <input type="text" id="inp-nombre" placeholder="Ej: María">
+  </div>
+  <div class="form-group">
+    <label for="inp-apellido">Apellido</label>
+    <input type="text" id="inp-apellido" placeholder="Ej: González">
+  </div>
+  <div class="form-group">
+    <label for="inp-codigo">Código de curso</label>
+    <input type="text" id="inp-codigo" placeholder="Ingresa el código que te dio tu profesor/a" style="text-transform:uppercase">
+  </div>
+
+  <p class="error-msg" id="error-ingreso">⚠ Verifica tus datos e intenta nuevamente.</p>
+
+  <button class="btn" id="btn-ingresar" onclick="verificarCodigo()">
+    <span id="btn-ingreso-text">Verificar y continuar →</span>
+    <div class="spinner" id="spinner-ingreso"></div>
+  </button>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PANTALLA 2 — CONFIRMACIÓN
+══════════════════════════════════════════════ -->
+<div id="screen-confirm" class="card screen">
+  <h2>Confirma tus datos</h2>
+
+  <div class="confirm-grid">
+    <div class="confirm-box">
+      <div class="label">Nombre completo</div>
+      <div class="value" id="conf-nombre">—</div>
+    </div>
+    <div class="confirm-box">
+      <div class="label">Curso</div>
+      <div class="value" id="conf-curso">—</div>
+    </div>
+    <div class="confirm-box" style="grid-column:1/-1">
+      <div class="label">Control</div>
+      <div class="value" id="conf-control">—</div>
+    </div>
+    <div class="confirm-box">
+      <div class="label">Tiempo</div>
+      <div class="value" id="conf-tiempo">—</div>
+    </div>
+  </div>
+
+  <p style="font-size:.85rem; color:#888; margin-bottom:1.5rem; margin-top:.5rem">
+    ⚠️ Una vez que comiences, el temporizador no se puede pausar.
+  </p>
+
+  <div style="display:flex; gap:.75rem">
+    <button class="btn btn-ghost" onclick="volverIngreso()">← Volver</button>
+    <button class="btn btn-ok" onclick="comenzarControl()">Comenzar control →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PANTALLA 3 — CONTROL
+══════════════════════════════════════════════ -->
+<div id="screen-control" class="screen" style="width:100%;max-width:680px">
+
+  <!-- Timer fijo -->
+  <div class="timer-bar">
+    <div>
+      <div class="timer-label">Tiempo restante</div>
+      <div class="timer-display" id="timer-display">00:00</div>
+    </div>
+    <button class="timer-extra" id="btn-tiempo-extra" onclick="pedirTiempoExtra()">
+      + Tiempo extra
+    </button>
+  </div>
+
+  <!-- Card preguntas -->
+  <div class="card">
+    <div class="progress-line">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+    <div class="question-counter" id="question-counter">Pregunta 0 de 0</div>
+
+    <div id="preguntas-container"></div>
+
+    <div class="submit-area">
+      <p class="submit-info" id="submit-info"></p>
+      <div class="unanswered-warning" id="unanswered-warning">
+        ⚠ Tienes preguntas sin responder. Puedes enviar igual, pero quedarán en blanco.
+      </div>
+      <button class="btn" id="btn-enviar" onclick="confirmarEnvio()">
+        Enviar respuestas ✓
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PANTALLA 4 — FIN
+══════════════════════════════════════════════ -->
+<div id="screen-fin" class="card screen">
+  <div class="final-screen">
+    <div class="final-icon">✅</div>
+    <h2>¡Control enviado!</h2>
+    <p>Tus respuestas han sido guardadas correctamente.</p>
+    <div class="score-box">
+      <div class="score-n" id="fin-puntaje">—</div>
+      <div class="score-label">respuestas correctas</div>
+    </div>
+    <p id="fin-detalle" style="font-size:.9rem; color:#555;"></p>
+  </div>
+</div>
+
+<!-- Modal tiempo extra -->
+<div class="modal-overlay" id="modal-extra">
+  <div class="modal">
+    <h3>⏱ Tiempo agotado</h3>
+    <p>Tu profesor/a ha habilitado la opción de tiempo extra.<br>¿Deseas continuar con 5 minutos adicionales?</p>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" onclick="rechazarExtra()" style="flex:1">No, enviar ahora</button>
+      <button class="btn" onclick="aceptarExtra()" style="flex:1">Sí, continuar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzjaDd7jIeETKRK7ITso9LA5lBq6hwKTQnXoe2Wriaa_58bI3l186TGgcxh7774WdMC/exec"; // ← reemplaza con tu Apps Script URL
+
+// ── ESTADO ──────────────────────────────────────────────────
+let estado = {
+  nombre: "", apellido: "", cursoCodigo: "", cursoNombre: "",
+  controlId: "", controlNombre: "",
+  tiempoMinutos: 15, forzarEnvio: true,
+  preguntas: [],
+  respuestas: {},        // {preguntaId: respuesta}
+  timerInterval: null,
+  segundosRestantes: 0,
+  tiempoExtraUsado: false,
+  tiempoInicio: null
+};
+
+// ── PANTALLAS ───────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+// ── PASO 1: VERIFICAR CÓDIGO ─────────────────────────────────
+async function verificarCodigo() {
+  const nombre   = document.getElementById('inp-nombre').value.trim();
+  const apellido = document.getElementById('inp-apellido').value.trim();
+  const codigo   = document.getElementById('inp-codigo').value.trim().toUpperCase();
+  const errEl    = document.getElementById('error-ingreso');
+
+  errEl.style.display = 'none';
+
+  if (!nombre || !apellido || !codigo) {
+    errEl.textContent = '⚠ Completa todos los campos.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  setLoading('spinner-ingreso', 'btn-ingreso-text', true);
+  document.getElementById('btn-ingresar').disabled = true;
+
+  try {
+    const res = await api({ accion: 'verificarCodigo', codigo });
+    if (!res.ok) throw new Error(res.error);
+
+    estado.nombre        = nombre;
+    estado.apellido      = apellido;
+    estado.cursoCodigo   = res.cursoCodigo;
+    estado.cursoNombre   = res.cursoNombre;
+    estado.controlId     = res.controlId;
+    estado.controlNombre = res.controlNombre;
+    estado.tiempoMinutos = parseInt(res.tiempoMinutos) || 15;
+    estado.forzarEnvio   = res.forzarEnvio === true || res.forzarEnvio === "TRUE";
+
+    document.getElementById('conf-nombre').textContent  = nombre + ' ' + apellido;
+    document.getElementById('conf-curso').textContent   = res.cursoNombre + ' (' + res.cursoCodigo + ')';
+    document.getElementById('conf-control').textContent = res.controlNombre;
+    document.getElementById('conf-tiempo').textContent  = estado.tiempoMinutos + ' minutos';
+
+    showScreen('confirm');
+
+  } catch(e) {
+    errEl.textContent = '⚠ ' + e.message;
+    errEl.style.display = 'block';
+  }
+
+  setLoading('spinner-ingreso', 'btn-ingreso-text', false);
+  document.getElementById('btn-ingresar').disabled = false;
+}
+
+function volverIngreso() { showScreen('ingreso'); }
+
+// ── PASO 2: CARGAR Y COMENZAR ────────────────────────────────
+async function comenzarControl() {
+  try {
+    const res = await api({ accion: 'obtenerControl', controlId: estado.controlId });
+    if (!res.ok) throw new Error(res.error);
+
+    estado.preguntas = res.preguntas;
+    if (!estado.preguntas.length) {
+      alert('Este control no tiene preguntas configuradas todavía.');
+      return;
+    }
+
+    renderPreguntas();
+    showScreen('control');
+    iniciarTimer();
+
+  } catch(e) {
+    alert('Error al cargar el control: ' + e.message);
+  }
+}
+
+// ── RENDER PREGUNTAS ─────────────────────────────────────────
+function renderPreguntas() {
+  const cont = document.getElementById('preguntas-container');
+  cont.innerHTML = '';
+
+  estado.preguntas.forEach((preg, idx) => {
+    const div = document.createElement('div');
+    div.className = 'question-block';
+    div.id = 'q-' + preg.id;
+
+    let html = `
+      <div class="question-skill">${preg.habilidad || 'Habilidad'}</div>
+      <div class="question-text">${idx+1}. ${preg.textoPregunta}</div>
+    `;
+
+    if (preg.tipo === 'alternativa') {
+      const opciones = [
+        { l:'A', v: preg.opcionA },
+        { l:'B', v: preg.opcionB },
+        { l:'C', v: preg.opcionC },
+        { l:'D', v: preg.opcionD }
+      ].filter(o => o.v);
+
+      html += '<ul class="options-list">';
+      opciones.forEach(o => {
+        html += `<li class="option-item" id="opt-${preg.id}-${o.l}" onclick="seleccionar('${preg.id}','${o.l}','alternativa')">
+          <span class="option-letter">${o.l}</span>
+          <span>${o.v}</span>
+        </li>`;
+      });
+      html += '</ul>';
+    } else {
+      // verdadero / falso
+      html += `<div class="vf-group">
+        <button class="vf-btn" id="opt-${preg.id}-V" onclick="seleccionar('${preg.id}','V','vf')">✓ Verdadero</button>
+        <button class="vf-btn" id="opt-${preg.id}-F" onclick="seleccionar('${preg.id}','F','vf')">✗ Falso</button>
+      </div>`;
+    }
+
+    if (idx < estado.preguntas.length - 1) html += '<hr class="separator">';
+    div.innerHTML = html;
+    cont.appendChild(div);
+  });
+
+  actualizarProgreso();
+  document.getElementById('submit-info').textContent =
+    `Responde las ${estado.preguntas.length} preguntas y luego haz clic en "Enviar".`;
+}
+
+function seleccionar(pregId, valor, tipo) {
+  estado.respuestas[pregId] = valor;
+
+  if (tipo === 'alternativa') {
+    ['A','B','C','D'].forEach(l => {
+      const el = document.getElementById(`opt-${pregId}-${l}`);
+      if (el) el.classList.toggle('selected', l === valor);
+    });
+  } else {
+    const btnV = document.getElementById(`opt-${pregId}-V`);
+    const btnF = document.getElementById(`opt-${pregId}-F`);
+    if (btnV) btnV.className = 'vf-btn' + (valor==='V' ? ' selected-v' : '');
+    if (btnF) btnF.className = 'vf-btn' + (valor==='F' ? ' selected-f' : '');
+  }
+
+  actualizarProgreso();
+}
+
+function actualizarProgreso() {
+  const total     = estado.preguntas.length;
+  const respondidas = Object.keys(estado.respuestas).length;
+  const pct = total ? (respondidas / total * 100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('question-counter').textContent =
+    `${respondidas} de ${total} preguntas respondidas`;
+}
+
+// ── TIMER ────────────────────────────────────────────────────
+function iniciarTimer() {
+  estado.segundosRestantes = estado.tiempoMinutos * 60;
+  estado.tiempoInicio = Date.now();
+
+  if (!estado.forzarEnvio) {
+    document.getElementById('btn-tiempo-extra').style.display = 'inline-block';
+  }
+
+  estado.timerInterval = setInterval(tickTimer, 1000);
+  tickTimer();
+}
+
+function tickTimer() {
+  estado.segundosRestantes--;
+  const s = estado.segundosRestantes;
+  const min = String(Math.floor(Math.abs(s) / 60)).padStart(2,'0');
+  const sec = String(Math.abs(s) % 60).padStart(2,'0');
+  const disp = document.getElementById('timer-display');
+  disp.textContent = (s < 0 ? '-' : '') + min + ':' + sec;
+
+  disp.className = 'timer-display';
+  if (s <= 60  && s > 30)  disp.classList.add('warning');
+  if (s <= 30)             disp.classList.add('danger');
+
+  if (s <= 0) {
+    clearInterval(estado.timerInterval);
+    if (estado.forzarEnvio) {
+      enviarRespuestas(true); // forzado
+    } else if (!estado.tiempoExtraUsado) {
+      document.getElementById('modal-extra').classList.add('open');
+    } else {
+      enviarRespuestas(true);
+    }
+  }
+}
+
+function pedirTiempoExtra() {
+  // Solo disponible cuando forzarEnvio=false, botón visible en timer
+  clearInterval(estado.timerInterval);
+  document.getElementById('modal-extra').classList.add('open');
+}
+
+function aceptarExtra() {
+  document.getElementById('modal-extra').classList.remove('open');
+  estado.tiempoExtraUsado = true;
+  estado.segundosRestantes = 5 * 60;
+  estado.timerInterval = setInterval(tickTimer, 1000);
+}
+
+function rechazarExtra() {
+  document.getElementById('modal-extra').classList.remove('open');
+  enviarRespuestas(true);
+}
+
+// ── ENVÍO ────────────────────────────────────────────────────
+function confirmarEnvio() {
+  const noRespondidas = estado.preguntas.filter(p => !estado.respuestas[p.id]).length;
+  const warn = document.getElementById('unanswered-warning');
+
+  if (noRespondidas > 0) {
+    warn.style.display = 'block';
+    warn.textContent = `⚠ Tienes ${noRespondidas} pregunta(s) sin responder. Puedes enviar igual.`;
+    // Segunda vez que hace clic, envía de todas formas
+    document.getElementById('btn-enviar').onclick = () => enviarRespuestas(false);
+    document.getElementById('btn-enviar').textContent = 'Enviar de todas formas →';
+    return;
+  }
+
+  enviarRespuestas(false);
+}
+
+async function enviarRespuestas(forzado) {
+  clearInterval(estado.timerInterval);
+  document.getElementById('btn-enviar').disabled = true;
+
+  const tiempoUsado = Math.round((Date.now() - estado.tiempoInicio) / 1000);
+
+  const respuestasArr = estado.preguntas.map(p => ({
+    preguntaId: p.id,
+    respuesta:  estado.respuestas[p.id] || ""
+  }));
+
+  try {
+    const res = await api({
+      accion:         'guardarRespuestas',
+      nombre:         estado.nombre,
+      apellido:       estado.apellido,
+      cursoCodigo:    estado.cursoCodigo,
+      cursoNombre:    estado.cursoNombre,
+      controlId:      estado.controlId,
+      controlNombre:  estado.controlNombre,
+      respuestas:     respuestasArr,
+      tiempoSegundos: tiempoUsado
+    });
+
+    if (!res.ok) throw new Error(res.error);
+
+    // Calcular puntaje aproximado (no tenemos respuestas correctas en el frontend)
+    document.getElementById('fin-puntaje').textContent = res.guardadas + ' preguntas';
+    document.getElementById('fin-detalle').textContent =
+      `Tiempo utilizado: ${Math.floor(tiempoUsado/60)}m ${tiempoUsado%60}s`;
+
+    showScreen('fin');
+
+  } catch(e) {
+    alert('Error al guardar respuestas: ' + e.message + '\nTus respuestas: ' + JSON.stringify(estado.respuestas));
+    document.getElementById('btn-enviar').disabled = false;
+  }
+}
+
+// ── API HELPER ───────────────────────────────────────────────
+async function api(payload) {
+  const res = await fetch(SCRIPT_URL, {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  });
+  return res.json();
+}
+
+// ── UI LOADING ───────────────────────────────────────────────
+function setLoading(spinnerId, textId, loading) {
+  document.getElementById(spinnerId).style.display = loading ? 'block' : 'none';
+  document.getElementById(textId).style.display    = loading ? 'none'  : 'inline';
+}
+
+// Enter en campos de ingreso
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const screen = document.querySelector('.screen.active');
+    if (screen && screen.id === 'screen-ingreso') verificarCodigo();
+  }
+});
+</script>
+</body>
+</html>

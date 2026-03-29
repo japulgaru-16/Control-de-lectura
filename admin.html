@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Docente — Controles de Lectura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:    #1a1a2e;
+    --paper:  #f5f0e8;
+    --cream:  #ede8dc;
+    --accent: #c0392b;
+    --ok:     #27ae60;
+    --warn:   #e67e22;
+    --blue:   #2980b9;
+    --radius: 4px;
+    --sidebar-w: 220px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── LOGIN ── */
+  .login-wrap {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--ink);
+  }
+  .login-box {
+    background: #fff; padding: 2.5rem;
+    border-radius: var(--radius); width: 100%; max-width: 380px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.3);
+  }
+  .login-box h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem; margin-bottom: .3rem;
+    color: var(--ink);
+  }
+  .login-box p { font-size: .85rem; color:#888; margin-bottom:1.5rem; }
+
+  /* ── LAYOUT ── */
+  .app { display: none; min-height: 100vh; }
+  .app.visible { display: flex; }
+
+  .sidebar {
+    width: var(--sidebar-w); min-height: 100vh;
+    background: var(--ink); color: #fff;
+    display: flex; flex-direction: column;
+    padding: 0; flex-shrink: 0;
+  }
+  .sidebar-brand {
+    padding: 1.5rem 1.2rem 1rem;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+  }
+  .sidebar-brand h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem; line-height: 1.3;
+  }
+  .sidebar-brand p { font-size: .7rem; opacity: .5; margin-top: .2rem; }
+
+  .nav { flex: 1; padding: .75rem 0; }
+  .nav-item {
+    display: flex; align-items: center; gap: .75rem;
+    padding: .75rem 1.2rem;
+    cursor: pointer; font-size: .9rem; font-weight: 500;
+    transition: background .15s;
+    border-left: 3px solid transparent;
+  }
+  .nav-item:hover  { background: rgba(255,255,255,.07); }
+  .nav-item.active {
+    background: rgba(255,255,255,.12);
+    border-left-color: #fff;
+  }
+  .nav-icon { width: 1.2rem; text-align: center; }
+
+  .sidebar-footer {
+    padding: 1rem 1.2rem;
+    border-top: 1px solid rgba(255,255,255,.1);
+    font-size: .75rem; opacity: .4;
+  }
+
+  .main { flex: 1; padding: 2rem; overflow-y: auto; }
+
+  /* ── SECCIONES ── */
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn .25s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+  .section-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+  }
+
+  /* ── INPUTS ── */
+  label { display:block; font-size:.78rem; font-weight:600;
+          text-transform:uppercase; letter-spacing:.05em;
+          color:#555; margin-bottom:.35rem; }
+  input[type="text"], input[type="number"], input[type="password"],
+  select, textarea {
+    width:100%; padding:.7rem .9rem;
+    border:1.5px solid #ccc; border-radius:var(--radius);
+    font-family:inherit; font-size:.9rem;
+    background: var(--paper); color: var(--ink);
+    transition: border-color .2s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline:none; border-color:var(--ink);
+  }
+  textarea { resize:vertical; min-height:80px; }
+  .form-group { margin-bottom:1rem; }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+
+  /* ── BOTONES ── */
+  .btn {
+    display:inline-flex; align-items:center; gap:.4rem;
+    padding:.65rem 1.3rem;
+    border:none; border-radius:var(--radius);
+    font-family:inherit; font-size:.88rem; font-weight:600;
+    cursor:pointer; transition:all .15s;
+  }
+  .btn-primary { background:var(--ink); color:#fff; }
+  .btn-primary:hover { background:#2d2d4e; }
+  .btn-ok  { background:var(--ok); color:#fff; }
+  .btn-ok:hover  { background:#219a52; }
+  .btn-warn { background:var(--warn); color:#fff; }
+  .btn-warn:hover { background:#d35400; }
+  .btn-danger { background:var(--accent); color:#fff; }
+  .btn-danger:hover { background:#a93226; }
+  .btn-ghost {
+    background:transparent; color:var(--ink);
+    border:1.5px solid var(--ink);
+  }
+  .btn-ghost:hover { background:var(--cream); }
+  .btn-blue { background:var(--blue); color:#fff; }
+  .btn-blue:hover { background:#2471a3; }
+  .btn-sm { padding:.4rem .85rem; font-size:.8rem; }
+
+  /* ── CARDS / TABLAS ── */
+  .card {
+    background:#fff; border:1px solid #e0e0e0;
+    border-radius:var(--radius); padding:1.5rem;
+    box-shadow:0 1px 4px rgba(0,0,0,.06);
+    margin-bottom:1rem;
+  }
+  .card-title {
+    font-family:'DM Serif Display',serif;
+    font-size:1.1rem; margin-bottom:1rem;
+  }
+
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  th {
+    background:var(--ink); color:#fff;
+    padding:.6rem .9rem; text-align:left;
+    font-size:.75rem; text-transform:uppercase; letter-spacing:.05em;
+  }
+  td { padding:.7rem .9rem; border-bottom:1px solid #eee; vertical-align:middle; }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:var(--paper); }
+
+  /* toggle activo */
+  .toggle {
+    display:inline-flex; align-items:center; gap:.5rem;
+    cursor:pointer; font-size:.82rem; font-weight:600;
+  }
+  .toggle-track {
+    width:42px; height:24px; background:#ccc;
+    border-radius:12px; position:relative;
+    transition:background .2s;
+  }
+  .toggle-track.on { background:var(--ok); }
+  .toggle-knob {
+    position:absolute; top:3px; left:3px;
+    width:18px; height:18px; background:#fff;
+    border-radius:50%; transition:left .2s;
+  }
+  .toggle-track.on .toggle-knob { left:21px; }
+
+  /* badge */
+  .badge {
+    display:inline-block; padding:.15rem .6rem;
+    border-radius:999px; font-size:.72rem; font-weight:600;
+    text-transform:uppercase; letter-spacing:.04em;
+  }
+  .badge-ok   { background:#d4efdf; color:#1a6335; }
+  .badge-off  { background:#eee;    color:#777; }
+  .badge-skill { background:var(--cream); color:#555; font-size:.7rem; }
+
+  /* Modal */
+  .modal-overlay {
+    display:none; position:fixed; inset:0;
+    background:rgba(0,0,0,.55); z-index:200;
+    align-items:center; justify-content:center;
+    padding:1rem;
+  }
+  .modal-overlay.open { display:flex; }
+  .modal {
+    background:#fff; border-radius:var(--radius);
+    width:100%; max-width:560px;
+    max-height:90vh; overflow-y:auto;
+    padding:2rem;
+    box-shadow:0 8px 40px rgba(0,0,0,.25);
+  }
+  .modal h3 {
+    font-family:'DM Serif Display',serif;
+    font-size:1.3rem; margin-bottom:1.2rem;
+  }
+  .modal-footer { display:flex; gap:.75rem; margin-top:1.5rem; }
+
+  /* Preguntas panel */
+  .preg-item {
+    background:var(--paper); border:1px solid #ddd;
+    border-radius:var(--radius); padding:1rem;
+    margin-bottom:.75rem;
+  }
+  .preg-item-header {
+    display:flex; align-items:flex-start;
+    justify-content:space-between; gap:1rem;
+  }
+  .preg-text { font-weight:500; font-size:.9rem; }
+  .preg-actions { display:flex; gap:.4rem; flex-shrink:0; }
+
+  /* Radio de opciones en modal */
+  .radio-group { display:flex; flex-direction:column; gap:.5rem; }
+  .radio-item {
+    display:flex; align-items:center; gap:.6rem;
+    cursor:pointer; padding:.5rem; border-radius:3px;
+    font-size:.9rem;
+  }
+  .radio-item:hover { background:var(--cream); }
+
+  /* Import CSV */
+  .file-drop {
+    border:2px dashed #ccc; border-radius:var(--radius);
+    padding:2rem; text-align:center; cursor:pointer;
+    transition:border-color .2s;
+  }
+  .file-drop:hover { border-color:var(--ink); }
+  .file-drop input { display:none; }
+
+  /* Error/success inline */
+  .inline-msg {
+    padding:.6rem .9rem; border-radius:var(--radius);
+    font-size:.85rem; margin-top:.75rem; display:none;
+  }
+  .inline-msg.ok  { background:#d4efdf; color:#1a6335; display:block; }
+  .inline-msg.err { background:#fadbd8; color:#7b241c; display:block; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     LOGIN
+══════════════════════════════ -->
+<div class="login-wrap" id="login-wrap">
+  <div class="login-box">
+    <h1>📖 Panel Docente</h1>
+    <p>Controles de Lectura — Acceso restringido</p>
+    <div class="form-group">
+      <label>Contraseña</label>
+      <input type="password" id="inp-pass" placeholder="••••••••"
+             onkeydown="if(event.key==='Enter') doLogin()">
+    </div>
+    <div class="inline-msg" id="login-msg"></div>
+    <button class="btn btn-primary" onclick="doLogin()" style="width:100%;margin-top:.5rem">
+      Ingresar →
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     APP
+══════════════════════════════ -->
+<div class="app" id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <h2>Control de Lectura</h2>
+      <p>Panel Docente</p>
+    </div>
+    <nav class="nav">
+      <div class="nav-item active" onclick="goTo('cursos')">
+        <span class="nav-icon">🏫</span> Cursos
+      </div>
+      <div class="nav-item" onclick="goTo('controles')">
+        <span class="nav-icon">📋</span> Controles
+      </div>
+      <div class="nav-item" onclick="goTo('preguntas')">
+        <span class="nav-icon">❓</span> Preguntas
+      </div>
+      <div class="nav-item" onclick="goTo('resultados')">
+        <span class="nav-icon">📊</span> Resultados
+      </div>
+    </nav>
+    <div class="sidebar-footer">v1.0 — Uso docente</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ── CURSOS ── -->
+    <section class="section active" id="sec-cursos">
+      <div class="section-header">
+        <h2>🏫 Cursos</h2>
+        <button class="btn btn-primary" onclick="abrirModalCurso()">+ Nuevo curso</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table id="tabla-cursos">
+            <thead><tr><th>Código</th><th>Nombre del curso</th><th>Acciones</th></tr></thead>
+            <tbody id="tbody-cursos"><tr><td colspan="3" style="color:#aaa">Cargando...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CONTROLES ── -->
+    <section class="section" id="sec-controles">
+      <div class="section-header">
+        <h2>📋 Controles</h2>
+        <button class="btn btn-primary" onclick="abrirModalControl()">+ Nuevo control</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nombre</th><th>Cursos</th><th>Tiempo</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody id="tbody-controles"><tr><td colspan="5" style="color:#aaa">Cargando...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PREGUNTAS ── -->
+    <section class="section" id="sec-preguntas">
+      <div class="section-header">
+        <h2>❓ Preguntas</h2>
+      </div>
+      <div class="card" style="margin-bottom:1rem">
+        <div class="form-group" style="margin:0">
+          <label>Selecciona un control para ver/editar sus preguntas</label>
+          <select id="sel-control-preg" onchange="cargarPreguntas()">
+            <option value="">— Elige un control —</option>
+          </select>
+        </div>
+      </div>
+      <div id="preguntas-area" style="display:none">
+        <div style="display:flex;gap:.75rem;margin-bottom:1rem">
+          <button class="btn btn-primary" onclick="abrirModalPregunta()">+ Nueva pregunta</button>
+          <button class="btn btn-blue" onclick="abrirModalImport()">⬆ Importar desde CSV/Excel</button>
+        </div>
+        <div id="lista-preguntas"></div>
+      </div>
+    </section>
+
+    <!-- ── RESULTADOS ── -->
+    <section class="section" id="sec-resultados">
+      <div class="section-header">
+        <h2>📊 Resultados</h2>
+      </div>
+      <div class="card" style="margin-bottom:1rem">
+        <div class="form-row">
+          <div class="form-group" style="margin:0">
+            <label>Control</label>
+            <select id="sel-control-res" onchange="cargarResultados()">
+              <option value="">— Todos —</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0">
+            <label>Curso</label>
+            <select id="sel-curso-res" onchange="cargarResultados()">
+              <option value="">— Todos —</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <!-- Resumen estadístico -->
+      <div id="stats-area" style="display:none">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-bottom:1.5rem">
+          <div class="card" style="text-align:center;padding:1.2rem">
+            <div style="font-size:2rem;font-family:'DM Serif Display',serif" id="stat-alumnos">0</div>
+            <div style="font-size:.75rem;color:#888;text-transform:uppercase">Alumnos</div>
+          </div>
+          <div class="card" style="text-align:center;padding:1.2rem">
+            <div style="font-size:2rem;font-family:'DM Serif Display',serif" id="stat-promedio">0%</div>
+            <div style="font-size:.75rem;color:#888;text-transform:uppercase">Promedio global</div>
+          </div>
+          <div class="card" style="text-align:center;padding:1.2rem">
+            <div style="font-size:2rem;font-family:'DM Serif Display',serif" id="stat-respuestas">0</div>
+            <div style="font-size:.75rem;color:#888;text-transform:uppercase">Respuestas</div>
+          </div>
+        </div>
+        <!-- Por habilidad -->
+        <div class="card">
+          <div class="card-title">Resultados por habilidad</div>
+          <div id="stats-habilidades"></div>
+        </div>
+        <!-- Tabla resultados -->
+        <div class="card" style="margin-top:1rem">
+          <div class="card-title">Detalle por estudiante</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Alumno</th><th>Curso</th><th>Control</th><th>Correctas</th><th>Total</th><th>%</th><th>Tiempo</th></tr></thead>
+              <tbody id="tbody-resultados"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <p id="res-empty" style="color:#aaa;font-size:.9rem">Selecciona un control para ver resultados.</p>
+    </section>
+
+  </main>
+</div>
+
+<!-- ════════════════════════════════════════
+     MODALES
+════════════════════════════════════════ -->
+
+<!-- Modal Curso -->
+<div class="modal-overlay" id="modal-curso">
+  <div class="modal">
+    <h3 id="modal-curso-title">Nuevo curso</h3>
+    <div class="form-group">
+      <label>Nombre del curso</label>
+      <input type="text" id="curso-nombre" placeholder="Ej: 1° Medio A">
+    </div>
+    <div class="form-group">
+      <label>Código de acceso (los estudiantes lo usarán)</label>
+      <input type="text" id="curso-codigo" placeholder="Ej: 1MA — se genera auto si lo dejas vacío" style="text-transform:uppercase">
+    </div>
+    <div class="inline-msg" id="msg-curso"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="cerrarModal('modal-curso')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarCurso()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Control -->
+<div class="modal-overlay" id="modal-control">
+  <div class="modal">
+    <h3 id="modal-control-title">Nuevo control</h3>
+    <div class="form-group">
+      <label>Nombre del control</label>
+      <input type="text" id="ctrl-nombre" placeholder="Ej: Control N°1 — La Odisea">
+    </div>
+    <div class="form-group">
+      <label>Cursos que rinden este control (selecciona uno o más)</label>
+      <select id="ctrl-cursos" multiple size="4" style="min-height:100px"></select>
+      <small style="color:#888;font-size:.75rem">Mantén Ctrl/Cmd para seleccionar varios</small>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Tiempo (minutos)</label>
+        <input type="number" id="ctrl-tiempo" value="15" min="1" max="120">
+      </div>
+      <div class="form-group">
+        <label>Al acabar el tiempo</label>
+        <select id="ctrl-forzar">
+          <option value="true">Enviar automáticamente</option>
+          <option value="false">Ofrecer tiempo extra (5 min)</option>
+        </select>
+      </div>
+    </div>
+    <div class="inline-msg" id="msg-ctrl"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="cerrarModal('modal-control')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarControl()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Pregunta -->
+<div class="modal-overlay" id="modal-pregunta">
+  <div class="modal">
+    <h3 id="modal-preg-title">Nueva pregunta</h3>
+    <input type="hidden" id="preg-id">
+    <div class="form-group">
+      <label>Tipo de pregunta</label>
+      <select id="preg-tipo" onchange="actualizarFormPreg()">
+        <option value="alternativa">Alternativas (A, B, C, D)</option>
+        <option value="verdadero_falso">Verdadero / Falso</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Habilidad que evalúa</label>
+      <select id="preg-habilidad">
+        <option>Comprensión global</option>
+        <option>Localizar información explícita</option>
+        <option>Inferir e interpretar información implícita</option>
+        <option>Reflexionar sobre el contenido y forma del texto</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Enunciado de la pregunta</label>
+      <textarea id="preg-texto" placeholder="Escribe aquí el enunciado..."></textarea>
+    </div>
+    <!-- Opciones alternativas -->
+    <div id="form-alternativas">
+      <div class="form-row">
+        <div class="form-group"><label>Opción A</label><input type="text" id="preg-opA"></div>
+        <div class="form-group"><label>Opción B</label><input type="text" id="preg-opB"></div>
+        <div class="form-group"><label>Opción C</label><input type="text" id="preg-opC"></div>
+        <div class="form-group"><label>Opción D</label><input type="text" id="preg-opD"></div>
+      </div>
+      <div class="form-group">
+        <label>Respuesta correcta</label>
+        <select id="preg-correcta-alt">
+          <option value="A">A</option>
+          <option value="B">B</option>
+          <option value="C">C</option>
+          <option value="D">D</option>
+        </select>
+      </div>
+    </div>
+    <!-- V/F -->
+    <div id="form-vf" style="display:none">
+      <div class="form-group">
+        <label>Respuesta correcta</label>
+        <select id="preg-correcta-vf">
+          <option value="V">Verdadero</option>
+          <option value="F">Falso</option>
+        </select>
+      </div>
+    </div>
+    <div class="inline-msg" id="msg-preg"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="cerrarModal('modal-pregunta')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarPregunta()">Guardar pregunta</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Import CSV -->
+<div class="modal-overlay" id="modal-import">
+  <div class="modal">
+    <h3>⬆ Importar preguntas desde CSV</h3>
+    <p style="font-size:.85rem;color:#666;margin-bottom:1rem">
+      Descarga la plantilla, complétala en Excel/Google Sheets y súbela aquí.
+    </p>
+    <button class="btn btn-ghost" onclick="descargarPlantilla()" style="margin-bottom:1rem">
+      ⬇ Descargar plantilla CSV
+    </button>
+    <div class="file-drop" onclick="document.getElementById('file-csv').click()">
+      <input type="file" id="file-csv" accept=".csv" onchange="procesarCSV(this)">
+      <div style="font-size:2rem">📂</div>
+      <p style="margin-top:.5rem;font-size:.9rem">Haz clic o arrastra tu archivo .CSV aquí</p>
+    </div>
+    <div id="import-preview" style="margin-top:1rem;display:none">
+      <p style="font-size:.85rem;font-weight:600" id="import-preview-title"></p>
+      <div class="table-wrap" style="margin-top:.5rem;max-height:200px;overflow-y:auto">
+        <table><thead><tr><th>#</th><th>Tipo</th><th>Habilidad</th><th>Pregunta</th></tr></thead>
+        <tbody id="tbody-preview"></tbody></table>
+      </div>
+    </div>
+    <div class="inline-msg" id="msg-import"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="cerrarModal('modal-import')">Cancelar</button>
+      <button class="btn btn-primary" id="btn-confirmar-import" onclick="confirmarImport()" disabled>
+        Importar
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzjaDd7jIeETKRK7ITso9LA5lBq6hwKTQnXoe2Wriaa_58bI3l186TGgcxh7774WdMC/exec"; // ← igual que en index.html
+
+// ── ESTADO ──────────────────────────────────────────────────
+let DB = { cursos: [], controles: [], preguntas: [] };
+let currentControlPreg = null;
+let csvParseado = [];
+
+// ── LOGIN ────────────────────────────────────────────────────
+async function doLogin() {
+  const pass = document.getElementById('inp-pass').value;
+  const msg  = document.getElementById('login-msg');
+  msg.className = 'inline-msg';
+
+  try {
+    const res = await api({ accion:'loginAdmin', password: pass });
+    if (!res.ok) throw new Error(res.error || 'Contraseña incorrecta');
+
+    document.getElementById('login-wrap').style.display = 'none';
+    document.getElementById('app').classList.add('visible');
+    await cargarTodo();
+  } catch(e) {
+    msg.textContent = e.message;
+    msg.className = 'inline-msg err';
+  }
+}
+document.getElementById('inp-pass').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+
+// ── NAVEGACIÓN ───────────────────────────────────────────────
+function goTo(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ── CARGA INICIAL ────────────────────────────────────────────
+async function cargarTodo() {
+  const [resCursos, resCtrl] = await Promise.all([
+    api({ accion:'listarCursos' }),
+    api({ accion:'listarControles' })
+  ]);
+  DB.cursos    = resCursos.cursos    || [];
+  DB.controles = resCtrl.controles   || [];
+  renderTablasCursos();
+  renderTablasControles();
+  populateSelects();
+}
+
+// ── CURSOS ───────────────────────────────────────────────────
+function renderTablasCursos() {
+  const tb = document.getElementById('tbody-cursos');
+  if (!DB.cursos.length) {
+    tb.innerHTML = '<tr><td colspan="3" style="color:#aaa">Sin cursos. Crea el primero.</td></tr>';
+    return;
+  }
+  tb.innerHTML = DB.cursos.map(c => `
+    <tr>
+      <td><code style="background:var(--cream);padding:.2rem .5rem;border-radius:3px;font-weight:700">${c.codigo}</code></td>
+      <td>${c.nombre}</td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="editarCurso('${c.codigo}')">Editar</button>
+        <button class="btn btn-danger btn-sm" onclick="eliminarCurso('${c.codigo}')">Eliminar</button>
+      </td>
+    </tr>`).join('');
+}
+
+function abrirModalCurso(codigo) {
+  document.getElementById('curso-nombre').value = '';
+  document.getElementById('curso-codigo').value = codigo || '';
+  document.getElementById('msg-curso').className = 'inline-msg';
+  document.getElementById('modal-curso-title').textContent = codigo ? 'Editar curso' : 'Nuevo curso';
+  if (codigo) {
+    const c = DB.cursos.find(x => x.codigo === codigo);
+    if (c) document.getElementById('curso-nombre').value = c.nombre;
+  }
+  abrirModal('modal-curso');
+}
+function editarCurso(codigo) { abrirModalCurso(codigo); }
+
+async function guardarCurso() {
+  const nombre  = document.getElementById('curso-nombre').value.trim();
+  const codigo  = document.getElementById('curso-codigo').value.trim().toUpperCase();
+  const msg     = document.getElementById('msg-curso');
+
+  if (!nombre) { msg.textContent='Escribe el nombre del curso.'; msg.className='inline-msg err'; return; }
+
+  try {
+    const payload = { accion:'guardarCurso', nombre };
+    if (codigo) payload.codigo = codigo; // editar si tiene codigo
+    else        payload.codigoNuevo = '';
+    const res = await api(payload);
+    if (!res.ok) throw new Error(res.error);
+    cerrarModal('modal-curso');
+    await cargarTodo();
+  } catch(e) {
+    msg.textContent = e.message; msg.className = 'inline-msg err';
+  }
+}
+
+async function eliminarCurso(codigo) {
+  if (!confirm('¿Eliminar el curso ' + codigo + '?')) return;
+  await api({ accion:'eliminarCurso', codigo });
+  await cargarTodo();
+}
+
+// ── CONTROLES ────────────────────────────────────────────────
+function renderTablasControles() {
+  const tb = document.getElementById('tbody-controles');
+  if (!DB.controles.length) {
+    tb.innerHTML = '<tr><td colspan="5" style="color:#aaa">Sin controles. Crea el primero.</td></tr>';
+    return;
+  }
+  tb.innerHTML = DB.controles.map(c => {
+    const activo = c.activo === true || c.activo === 'TRUE' || c.activo === 'true';
+    return `<tr>
+      <td><strong>${c.nombre}</strong></td>
+      <td style="font-size:.8rem">${c.cursosCodigos || '—'}</td>
+      <td>${c.tiempoMinutos} min</td>
+      <td>
+        <label class="toggle" onclick="toggleControl('${c.id}')">
+          <div class="toggle-track ${activo?'on':''}">
+            <div class="toggle-knob"></div>
+          </div>
+          <span>${activo ? 'Activo' : 'Inactivo'}</span>
+        </label>
+      </td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="editarControl('${c.id}')">Editar</button>
+        <button class="btn btn-blue btn-sm" onclick="irAPreguntas('${c.id}')">Preguntas</button>
+        <button class="btn btn-danger btn-sm" onclick="eliminarControl('${c.id}')">Eliminar</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function abrirModalControl(id) {
+  document.getElementById('ctrl-nombre').value = '';
+  document.getElementById('ctrl-tiempo').value = 15;
+  document.getElementById('ctrl-forzar').value = 'true';
+  document.getElementById('msg-ctrl').className = 'inline-msg';
+  document.getElementById('modal-control-title').textContent = id ? 'Editar control' : 'Nuevo control';
+
+  // Poblar select de cursos
+  const sel = document.getElementById('ctrl-cursos');
+  sel.innerHTML = DB.cursos.map(c =>
+    `<option value="${c.codigo}">${c.nombre} (${c.codigo})</option>`
+  ).join('');
+
+  if (id) {
+    sel.dataset.editId = id;
+    const c = DB.controles.find(x => x.id === id);
+    if (c) {
+      document.getElementById('ctrl-nombre').value = c.nombre;
+      document.getElementById('ctrl-tiempo').value = c.tiempoMinutos;
+      document.getElementById('ctrl-forzar').value = (c.forzarEnvio === true || c.forzarEnvio === 'TRUE') ? 'true' : 'false';
+      const codes = String(c.cursosCodigos).split(',').map(s=>s.trim());
+      Array.from(sel.options).forEach(o => { o.selected = codes.includes(o.value); });
+    }
+  } else {
+    delete sel.dataset.editId;
+  }
+
+  abrirModal('modal-control');
+}
+function editarControl(id) { abrirModalControl(id); }
+
+async function guardarControl() {
+  const nombre = document.getElementById('ctrl-nombre').value.trim();
+  const sel    = document.getElementById('ctrl-cursos');
+  const cursos = Array.from(sel.selectedOptions).map(o => o.value).join(',');
+  const tiempo = document.getElementById('ctrl-tiempo').value;
+  const forzar = document.getElementById('ctrl-forzar').value === 'true';
+  const editId = sel.dataset.editId;
+  const msg    = document.getElementById('msg-ctrl');
+
+  if (!nombre) { msg.textContent='Escribe el nombre del control.'; msg.className='inline-msg err'; return; }
+  if (!cursos) { msg.textContent='Selecciona al menos un curso.'; msg.className='inline-msg err'; return; }
+
+  try {
+    const payload = { accion:'guardarControl', nombre, cursosCodigos:cursos,
+                      tiempoMinutos:parseInt(tiempo), forzarEnvio:forzar };
+    if (editId) payload.id = editId;
+    const res = await api(payload);
+    if (!res.ok) throw new Error(res.error);
+    cerrarModal('modal-control');
+    await cargarTodo();
+  } catch(e) {
+    msg.textContent = e.message; msg.className = 'inline-msg err';
+  }
+}
+
+async function toggleControl(id) {
+  const res = await api({ accion:'toggleControl', id });
+  if (res.ok) {
+    const ctrl = DB.controles.find(c => c.id === id);
+    if (ctrl) ctrl.activo = res.activo;
+    renderTablasControles();
+  }
+}
+
+async function eliminarControl(id) {
+  if (!confirm('¿Eliminar este control y todas sus preguntas?')) return;
+  await api({ accion:'eliminarControl', id });
+  await cargarTodo();
+}
+
+// ── PREGUNTAS ────────────────────────────────────────────────
+function populateSelects() {
+  [document.getElementById('sel-control-preg'),
+   document.getElementById('sel-control-res')].forEach(sel => {
+    const prev = sel.value;
+    const base = sel.id === 'sel-control-res' ? '<option value="">— Todos —</option>' : '<option value="">— Elige un control —</option>';
+    sel.innerHTML = base + DB.controles.map(c =>
+      `<option value="${c.id}">${c.nombre}</option>`).join('');
+    sel.value = prev;
+  });
+
+  const selCurso = document.getElementById('sel-curso-res');
+  const prevC = selCurso.value;
+  selCurso.innerHTML = '<option value="">— Todos —</option>' +
+    DB.cursos.map(c => `<option value="${c.codigo}">${c.nombre}</option>`).join('');
+  selCurso.value = prevC;
+}
+
+function irAPreguntas(controlId) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec-preguntas').classList.add('active');
+  document.querySelectorAll('.nav-item')[2].classList.add('active');
+  document.getElementById('sel-control-preg').value = controlId;
+  cargarPreguntas();
+}
+
+async function cargarPreguntas() {
+  const controlId = document.getElementById('sel-control-preg').value;
+  if (!controlId) {
+    document.getElementById('preguntas-area').style.display = 'none';
+    return;
+  }
+  currentControlPreg = controlId;
+  document.getElementById('preguntas-area').style.display = 'block';
+
+  const res = await api({ accion:'listarPreguntas', controlId });
+  DB.preguntas = res.preguntas || [];
+  renderListaPreguntas();
+}
+
+function renderListaPreguntas() {
+  const cont = document.getElementById('lista-preguntas');
+  if (!DB.preguntas.length) {
+    cont.innerHTML = '<p style="color:#aaa;font-size:.9rem">Sin preguntas. Agrega la primera.</p>';
+    return;
+  }
+  cont.innerHTML = DB.preguntas.map((p, idx) => `
+    <div class="preg-item">
+      <div class="preg-item-header">
+        <div>
+          <span class="badge badge-skill">${p.habilidad}</span>
+          <span class="badge ${p.tipo==='alternativa'?'badge-ok':'badge-off'}" style="margin-left:.3rem">
+            ${p.tipo === 'alternativa' ? 'Alternativa' : 'V/F'}
+          </span>
+          <div class="preg-text" style="margin-top:.4rem">${idx+1}. ${p.textoPregunta}</div>
+          ${p.tipo==='alternativa' ? `
+            <div style="font-size:.8rem;color:#777;margin-top:.4rem">
+              A: ${p.opcionA} &nbsp;|&nbsp; B: ${p.opcionB} &nbsp;|&nbsp;
+              C: ${p.opcionC} &nbsp;|&nbsp; D: ${p.opcionD}
+              &nbsp;— <strong>Correcta: ${p.respuestaCorrecta}</strong>
+            </div>` : `
+            <div style="font-size:.8rem;color:#777;margin-top:.4rem">
+              Correcta: <strong>${p.respuestaCorrecta === 'V' ? 'Verdadero' : 'Falso'}</strong>
+            </div>`}
+        </div>
+        <div class="preg-actions">
+          <button class="btn btn-ghost btn-sm" onclick="editarPregunta('${p.id}')">Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="eliminarPregunta('${p.id}')">✕</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function abrirModalPregunta() {
+  document.getElementById('preg-id').value = '';
+  document.getElementById('preg-tipo').value = 'alternativa';
+  document.getElementById('preg-habilidad').value = 'Comprensión global';
+  document.getElementById('preg-texto').value = '';
+  ['A','B','C','D'].forEach(l => document.getElementById('preg-op'+l).value = '');
+  document.getElementById('preg-correcta-alt').value = 'A';
+  document.getElementById('preg-correcta-vf').value = 'V';
+  document.getElementById('msg-preg').className = 'inline-msg';
+  document.getElementById('modal-preg-title').textContent = 'Nueva pregunta';
+  actualizarFormPreg();
+  abrirModal('modal-pregunta');
+}
+
+function editarPregunta(id) {
+  const p = DB.preguntas.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('preg-id').value  = id;
+  document.getElementById('preg-tipo').value = p.tipo;
+  document.getElementById('preg-habilidad').value = p.habilidad;
+  document.getElementById('preg-texto').value = p.textoPregunta;
+  document.getElementById('preg-opA').value = p.opcionA || '';
+  document.getElementById('preg-opB').value = p.opcionB || '';
+  document.getElementById('preg-opC').value = p.opcionC || '';
+  document.getElementById('preg-opD').value = p.opcionD || '';
+  if (p.tipo === 'alternativa') document.getElementById('preg-correcta-alt').value = p.respuestaCorrecta;
+  else document.getElementById('preg-correcta-vf').value = p.respuestaCorrecta;
+  document.getElementById('modal-preg-title').textContent = 'Editar pregunta';
+  document.getElementById('msg-preg').className = 'inline-msg';
+  actualizarFormPreg();
+  abrirModal('modal-pregunta');
+}
+
+function actualizarFormPreg() {
+  const tipo = document.getElementById('preg-tipo').value;
+  document.getElementById('form-alternativas').style.display = tipo === 'alternativa' ? '' : 'none';
+  document.getElementById('form-vf').style.display           = tipo !== 'alternativa' ? '' : 'none';
+}
+
+async function guardarPregunta() {
+  const id       = document.getElementById('preg-id').value;
+  const tipo     = document.getElementById('preg-tipo').value;
+  const habilidad = document.getElementById('preg-habilidad').value;
+  const texto    = document.getElementById('preg-texto').value.trim();
+  const msg      = document.getElementById('msg-preg');
+
+  if (!texto) { msg.textContent='Escribe el enunciado.'; msg.className='inline-msg err'; return; }
+
+  const correcta = tipo === 'alternativa'
+    ? document.getElementById('preg-correcta-alt').value
+    : document.getElementById('preg-correcta-vf').value;
+
+  const payload = {
+    accion: 'guardarPregunta',
+    controlId: currentControlPreg,
+    tipo, habilidad,
+    textoPregunta: texto,
+    respuestaCorrecta: correcta,
+    orden: DB.preguntas.length + 1
+  };
+  if (tipo === 'alternativa') {
+    payload.opcionA = document.getElementById('preg-opA').value.trim();
+    payload.opcionB = document.getElementById('preg-opB').value.trim();
+    payload.opcionC = document.getElementById('preg-opC').value.trim();
+    payload.opcionD = document.getElementById('preg-opD').value.trim();
+    if (!payload.opcionA || !payload.opcionB) {
+      msg.textContent='Escribe al menos las opciones A y B.'; msg.className='inline-msg err'; return;
+    }
+  }
+  if (id) payload.id = id;
+
+  try {
+    const res = await api(payload);
+    if (!res.ok) throw new Error(res.error);
+    cerrarModal('modal-pregunta');
+    await cargarPreguntas();
+  } catch(e) {
+    msg.textContent = e.message; msg.className = 'inline-msg err';
+  }
+}
+
+async function eliminarPregunta(id) {
+  if (!confirm('¿Eliminar esta pregunta?')) return;
+  await api({ accion:'eliminarPregunta', id });
+  await cargarPreguntas();
+}
+
+// ── IMPORTAR CSV ─────────────────────────────────────────────
+function abrirModalImport() {
+  document.getElementById('import-preview').style.display = 'none';
+  document.getElementById('file-csv').value = '';
+  document.getElementById('msg-import').className = 'inline-msg';
+  document.getElementById('btn-confirmar-import').disabled = true;
+  csvParseado = [];
+  abrirModal('modal-import');
+}
+
+function descargarPlantilla() {
+  const header = 'tipo,habilidad,textoPregunta,opcionA,opcionB,opcionC,opcionD,respuestaCorrecta';
+  const ej1 = 'alternativa,Comprensión global,"¿Cuál es el tema central del texto?","La amistad","La guerra","El amor","La naturaleza",A';
+  const ej2 = 'verdadero_falso,Localizar información explícita,"El protagonista se llama Pedro",,,,, V';
+  const blob = new Blob([header+'\n'+ej1+'\n'+ej2], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'plantilla_preguntas.csv';
+  a.click();
+}
+
+function procesarCSV(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const lines = e.target.result.split('\n').filter(l => l.trim());
+    const headers = parseCSVLine(lines[0]);
+    csvParseado = [];
+    for (let i = 1; i < lines.length; i++) {
+      const vals = parseCSVLine(lines[i]);
+      const obj = {};
+      headers.forEach((h,j) => obj[h.trim()] = (vals[j]||'').trim());
+      if (obj.textoPregunta) csvParseado.push(obj);
+    }
+
+    // Preview
+    document.getElementById('import-preview').style.display = 'block';
+    document.getElementById('import-preview-title').textContent =
+      `${csvParseado.length} preguntas detectadas`;
+    document.getElementById('tbody-preview').innerHTML = csvParseado.map((p,i) => `
+      <tr>
+        <td>${i+1}</td>
+        <td>${p.tipo}</td>
+        <td style="font-size:.75rem">${p.habilidad}</td>
+        <td>${p.textoPregunta.substring(0,60)}${p.textoPregunta.length>60?'…':''}</td>
+      </tr>`).join('');
+    document.getElementById('btn-confirmar-import').disabled = csvParseado.length === 0;
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+function parseCSVLine(line) {
+  const result = []; let cur = ''; let inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') { inQ = !inQ; }
+    else if (c === ',' && !inQ) { result.push(cur); cur = ''; }
+    else { cur += c; }
+  }
+  result.push(cur);
+  return result;
+}
+
+async function confirmarImport() {
+  const msg = document.getElementById('msg-import');
+  try {
+    const res = await api({ accion:'importarPreguntas', controlId:currentControlPreg, preguntas:csvParseado });
+    if (!res.ok) throw new Error(res.error);
+    msg.textContent = `✓ ${res.importadas} preguntas importadas correctamente.`;
+    msg.className = 'inline-msg ok';
+    document.getElementById('btn-confirmar-import').disabled = true;
+    await cargarPreguntas();
+    setTimeout(() => cerrarModal('modal-import'), 1500);
+  } catch(e) {
+    msg.textContent = e.message; msg.className = 'inline-msg err';
+  }
+}
+
+// ── RESULTADOS ───────────────────────────────────────────────
+async function cargarResultados() {
+  const controlId  = document.getElementById('sel-control-res').value;
+  const cursoCodigo = document.getElementById('sel-curso-res').value;
+
+  if (!controlId && !cursoCodigo) {
+    document.getElementById('stats-area').style.display = 'none';
+    document.getElementById('res-empty').style.display = 'block';
+    return;
+  }
+
+  const res = await api({ accion:'obtenerResultados', controlId, cursoCodigo });
+  const rows = res.resultados || [];
+
+  document.getElementById('stats-area').style.display = 'block';
+  document.getElementById('res-empty').style.display = 'none';
+
+  if (!rows.length) {
+    document.getElementById('tbody-resultados').innerHTML =
+      '<tr><td colspan="7" style="color:#aaa">Sin resultados todavía.</td></tr>';
+    document.getElementById('stat-alumnos').textContent = 0;
+    document.getElementById('stat-promedio').textContent = '0%';
+    document.getElementById('stat-respuestas').textContent = 0;
+    document.getElementById('stats-habilidades').innerHTML = '';
+    return;
+  }
+
+  // Agrupar por alumno
+  const alumnos = {};
+  rows.forEach(r => {
+    const key = r.nombre + '|' + r.apellido + '|' + r.curso;
+    if (!alumnos[key]) alumnos[key] = { nombre:r.nombre, apellido:r.apellido,
+      curso:r.curso, control:r.controlNombre, correctas:0, total:0, tiempo:r.tiempoSegundos };
+    alumnos[key].total++;
+    if (r.esCorrecta === 'CORRECTO') alumnos[key].correctas++;
+  });
+
+  const alumArr = Object.values(alumnos);
+  const totalResp = rows.length;
+  const prom = alumArr.length
+    ? Math.round(alumArr.reduce((s,a) => s + (a.correctas/a.total*100), 0) / alumArr.length)
+    : 0;
+
+  document.getElementById('stat-alumnos').textContent = alumArr.length;
+  document.getElementById('stat-promedio').textContent = prom + '%';
+  document.getElementById('stat-respuestas').textContent = totalResp;
+
+  // Por habilidad
+  const hab = {};
+  rows.forEach(r => {
+    if (!hab[r.habilidad]) hab[r.habilidad] = { correctas:0, total:0 };
+    hab[r.habilidad].total++;
+    if (r.esCorrecta === 'CORRECTO') hab[r.habilidad].correctas++;
+  });
+
+  document.getElementById('stats-habilidades').innerHTML = Object.entries(hab).map(([h,v]) => {
+    const pct = Math.round(v.correctas / v.total * 100);
+    return `<div style="margin-bottom:.75rem">
+      <div style="display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:.3rem">
+        <span>${h}</span><span><strong>${pct}%</strong> (${v.correctas}/${v.total})</span>
+      </div>
+      <div style="height:8px;background:#eee;border-radius:4px;overflow:hidden">
+        <div style="height:100%;width:${pct}%;background:var(--ink);border-radius:4px;transition:width .5s"></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Tabla
+  document.getElementById('tbody-resultados').innerHTML = alumArr.map(a => {
+    const pct = Math.round(a.correctas / a.total * 100);
+    const seg = parseInt(a.tiempo) || 0;
+    const t = seg ? `${Math.floor(seg/60)}m ${seg%60}s` : '—';
+    return `<tr>
+      <td>${a.nombre} ${a.apellido}</td>
+      <td>${a.curso}</td>
+      <td style="font-size:.8rem">${a.control}</td>
+      <td>${a.correctas}</td>
+      <td>${a.total}</td>
+      <td><strong>${pct}%</strong></td>
+      <td>${t}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── MODAL HELPERS ────────────────────────────────────────────
+function abrirModal(id)  { document.getElementById(id).classList.add('open'); }
+function cerrarModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ── API ──────────────────────────────────────────────────────
+async function api(payload) {
+  const res = await fetch(SCRIPT_URL, { method:'POST', body:JSON.stringify(payload) });
+  return res.json();
+}
+</script>
+</body>
+</html>
